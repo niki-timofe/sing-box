@@ -36,6 +36,7 @@ icon: material/new-box
   "routing_mark": 0,
   "reuse_addr": false,
   "netns": "",
+  "tcp_max_pacing_rate": 0,
   "tcp_fast_open": false,
   "tcp_multi_path": false,
   "disable_tcp_keep_alive": false,
@@ -102,6 +103,18 @@ icon: material/new-box
 设置网络命名空间，名称或路径。
 
 自 sing-box 1.14.0 起，也可以使用[网络命名空间](/zh/configuration/network-namespace/)的标签。
+
+#### tcp_max_pacing_rate
+
+Linux 上每个已接受的 TCP 连接向客户端发送数据的最大节奏速率，单位为字节/秒。
+每个连接的上限独立计算。此字段接受 32 位无符号整数。省略该字段或设为 `0` 时，保留套接字的原有设置。
+
+为确保不同内核上的有限速率上限一致，建议使用 `1` 至 `2147483647`。
+使用四字节的 `SO_MAX_PACING_RATE` 参数时，部分较旧的 64 位 Linux 内核会对
+`2147483648` 至 `4294967294` 之间的值进行符号扩展，导致实际速率上限远高于设定值。
+Linux 将 `4294967295` 视为不限速。内核可能接受这些值而不发出警告。
+
+如果平台或套接字不支持此选项，sing-box 将记录警告并继续使用套接字的默认设置。
 
 #### tcp_fast_open
 

@@ -36,6 +36,7 @@ icon: material/new-box
   "routing_mark": 0,
   "reuse_addr": false,
   "netns": "",
+  "tcp_max_pacing_rate": 0,
   "tcp_fast_open": false,
   "tcp_multi_path": false,
   "disable_tcp_keep_alive": false,
@@ -102,6 +103,19 @@ Reuse listener address.
 Set network namespace, name or path.
 
 Since sing-box 1.14.0, the tag of a [network namespace](/configuration/network-namespace/) can also be used.
+
+#### tcp_max_pacing_rate
+
+Maximum TCP send pacing rate in bytes per second **per accepted connection** on Linux.
+Each connection has its own ceiling for traffic sent to the client.
+The field accepts unsigned 32-bit integers. Omitting it or setting it to `0` leaves the socket unchanged.
+
+For a portable finite ceiling, use `1` through `2147483647`.
+With the four-byte `SO_MAX_PACING_RATE` argument, older 64-bit Linux kernels can sign-extend
+values from `2147483648` through `4294967294`, resulting in a much higher ceiling than requested.
+Linux treats `4294967295` as unlimited. The kernel can accept these values without a warning.
+
+If the platform or socket does not support pacing, sing-box logs a warning and continues with the socket defaults.
 
 #### tcp_fast_open
 
