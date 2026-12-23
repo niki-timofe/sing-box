@@ -41,6 +41,17 @@ func (l *Listener) ListenTCP() (net.Listener, error) {
 	if l.listenOptions.ReuseAddr {
 		listenConfig.Control = control.Append(listenConfig.Control, control.ReuseAddr())
 	}
+	if rate := l.listenOptions.TCPMaxPacingRate; rate != 0 {
+		// Linux inherits the listener's pacing limit on each accepted TCP socket.
+		listenConfig.Control = control.Append(listenConfig.Control, func(_, _ string, conn syscall.RawConn) error {
+			return control.Raw(conn, func(fd uintptr) error {
+				if err := setTCPMaxPacingRate(fd, rate); err != nil {
+					l.logger.Warn("set tcp_max_pacing_rate: ", err, ", continuing with socket defaults")
+				}
+				return nil
+			})
+		})
+	}
 	if l.listenOptions.DisableTCPKeepAlive {
 		listenConfig.KeepAlive = -1
 		listenConfig.KeepAliveConfig.Enable = false

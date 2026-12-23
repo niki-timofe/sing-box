@@ -36,6 +36,7 @@ icon: material/new-box
   "routing_mark": 0,
   "reuse_addr": false,
   "netns": "",
+  "tcp_max_pacing_rate": 0,
   "tcp_fast_open": false,
   "tcp_multi_path": false,
   "disable_tcp_keep_alive": false,
@@ -102,6 +103,13 @@ icon: material/new-box
 设置网络命名空间，名称或路径。
 
 自 sing-box 1.14.0 起，也可以使用[网络命名空间](/zh/configuration/network-namespace/)的标签。
+
+#### tcp_max_pacing_rate
+
+Linux 上每个已接受的 TCP 连接向客户端发送数据的最大节奏速率，单位为字节/秒。
+此限制单独应用于每个连接，不限制监听器的总带宽。默认值为零，表示保留套接字的原有设置。
+
+如果平台或套接字不支持此选项，sing-box 将记录警告并继续使用套接字的默认设置。
 
 #### tcp_fast_open
 
